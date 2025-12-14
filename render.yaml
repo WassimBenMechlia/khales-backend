@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: boolean-backend
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: DB_PATH
+        value: /opt/render/persistent/data.db
+    disk:
+      name: data
+      mountPath: /opt/render/persistent
+      sizeGB: 1
