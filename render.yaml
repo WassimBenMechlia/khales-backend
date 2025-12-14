@@ -11,4 +11,4 @@ services:
         value: 3000
       - key: DATABASE_URL
         sync: false
-        # Set this in Render to your PostgreSQL connection string
+        # Set this in Render to your MongoDB Atlas connection string

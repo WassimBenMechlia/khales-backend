@@ -1,8 +1,6 @@
 import express, { Request, Response } from "express";
 import dotenv from "dotenv";
-// Switch from SQLite to PostgreSQL
-import { Pool } from "pg";
-import path from "path";
+import mongoose from "mongoose";
 
 dotenv.config();
 
@@ -11,26 +9,32 @@ const port = process.env.PORT || 3000;
 
 app.use(express.json());
 
-// Initialize PostgreSQL database
+// Initialize MongoDB connection via Atlas
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
-  console.warn("DATABASE_URL not set. Set it to connect to Postgres.");
+  console.warn(
+    "DATABASE_URL not set. Set it to your MongoDB Atlas connection string."
+  );
 }
-const pool = new Pool({ connectionString: databaseUrl });
 
-const initSql = `
-CREATE TABLE IF NOT EXISTS settings (
-  id INTEGER PRIMARY KEY,
-  flag BOOLEAN NOT NULL DEFAULT false
-);
-`;
+mongoose.connect(databaseUrl || "").catch((err) => {
+  console.error("MongoDB connection error:", err);
+});
 
+// Define Settings schema
+const settingsSchema = new mongoose.Schema({
+  _id: { type: String, default: "settings" },
+  flag: { type: Boolean, default: false },
+});
+
+const Settings = mongoose.model("Settings", settingsSchema);
+
+// Initialize DB with default settings
 async function initDb() {
   try {
-    await pool.query(initSql);
-    const res = await pool.query("SELECT id FROM settings WHERE id = 1");
-    if (res.rowCount === 0) {
-      await pool.query("INSERT INTO settings (id, flag) VALUES (1, false)");
+    const existing = await Settings.findById("settings");
+    if (!existing) {
+      await Settings.create({ _id: "settings", flag: false });
     }
   } catch (err) {
     console.error("DB init error:", err);
@@ -40,28 +44,30 @@ initDb();
 
 // POST API to set boolean
 // Expects JSON body: { value: boolean }
-app.post("/api/flag", (req: Request, res: Response) => {
+app.post("/api/flag", async (req: Request, res: Response) => {
   const { value } = req.body as { value?: boolean };
   if (typeof value !== "boolean") {
     return res.status(400).json({ error: "value must be a boolean" });
   }
-  (async () => {
-    try {
-      await pool.query("UPDATE settings SET flag = $1 WHERE id = 1", [value]);
-      return res.json({ success: true });
-    } catch (err) {
-      console.error("DB update error:", err);
-      return res.status(500).json({ error: "database error" });
-    }
-  })();
+  try {
+    await Settings.findByIdAndUpdate(
+      "settings",
+      { flag: value },
+      { upsert: true }
+    );
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("DB update error:", err);
+    return res.status(500).json({ error: "database error" });
+  }
 });
 
 // GET API to check boolean
 // If true -> "khales laabed" else ""
 app.get("/api/flag", async (_req: Request, res: Response) => {
   try {
-    const result = await pool.query("SELECT flag FROM settings WHERE id = 1");
-    const flag = result.rows[0]?.flag === true;
+    const doc = await Settings.findById("settings");
+    const flag = doc?.flag === true;
     return res.send(flag ? "khales laabed" : "");
   } catch (err) {
     console.error("DB query error:", err);

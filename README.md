@@ -52,7 +52,7 @@ curl http://localhost:3000/api/flag
 
 ## Deploy on Render
 
-You can deploy using the included `render.yaml` which provisions a Node Web Service. The app now uses PostgreSQL via `DATABASE_URL` for persistence on the free tier.
+You can deploy using the included `render.yaml` which provisions a Node Web Service. The app uses MongoDB Atlas via `DATABASE_URL` for persistent data storage.
 
 ### Steps
 
@@ -64,7 +64,7 @@ You can deploy using the included `render.yaml` which provisions a Node Web Serv
   - Start Command: `npm start`
   - Set env vars:
     - `PORT=3000`
-    - `DATABASE_URL` (Render PostgreSQL connection string)
+    - `DATABASE_URL` (your MongoDB Atlas connection string)
 - Deploy. The service will be available at your Render URL.
 
-Note: Using Render PostgreSQL ensures your data persists across deploys. Create a Render PostgreSQL instance and use its `External Connection` string for `DATABASE_URL`.
+Note: Use your MongoDB Atlas connection string from the cluster's "Connect" menu for `DATABASE_URL`.
