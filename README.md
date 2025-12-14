@@ -52,7 +52,7 @@ curl http://localhost:3000/api/flag
 
 ## Deploy on Render
 
-You can deploy using the included `render.yaml` which provisions a Node Web Service with a persistent disk for the SQLite file.
+You can deploy using the included `render.yaml` which provisions a Node Web Service. The app now uses PostgreSQL via `DATABASE_URL` for persistence on the free tier.
 
 ### Steps
 
@@ -62,10 +62,9 @@ You can deploy using the included `render.yaml` which provisions a Node Web Serv
   - Environment: Node
   - Build Command: `npm install && npm run build`
   - Start Command: `npm start`
-  - Add a Disk (1GB) mounted at `/opt/render/persistent`
   - Set env vars:
     - `PORT=3000`
-    - `DB_PATH=/opt/render/persistent/data.db`
+    - `DATABASE_URL` (Render PostgreSQL connection string)
 - Deploy. The service will be available at your Render URL.
 
-Note: The filesystem on Render is ephemeral; the disk ensures your SQLite DB persists across deploys.
+Note: Using Render PostgreSQL ensures your data persists across deploys. Create a Render PostgreSQL instance and use its `External Connection` string for `DATABASE_URL`.

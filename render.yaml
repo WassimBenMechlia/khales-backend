@@ -9,9 +9,6 @@ services:
     envVars:
       - key: PORT
         value: 3000
-      - key: DB_PATH
-        value: /opt/render/persistent/data.db
-    disk:
-      name: data
-      mountPath: /opt/render/persistent
-      sizeGB: 1
+      - key: DATABASE_URL
+        sync: false
+        # Set this in Render to your PostgreSQL connection string
